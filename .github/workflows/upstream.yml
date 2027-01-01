@@ -1,0 +1,29 @@
+name: Check upstream stable
+
+on:
+  schedule:
+    - cron: '17 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  upstream:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compare upstream stable
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python -B -m scripts.upstream_report .work/upstream-report
+      - uses: actions/upload-artifact@v4
+        with:
+          name: upstream-stable-report
+          path: .work/upstream-report/
+          if-no-files-found: error
+          retention-days: 30

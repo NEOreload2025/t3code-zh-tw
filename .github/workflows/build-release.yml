@@ -1,0 +1,66 @@
+name: Build release candidate
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      T3_TW_BUILD: ci-build
+      APP_VERSION: 0.1.18
+      CI: '1'
+      RAYON_NUM_THREADS: '2'
+      UV_THREADPOOL_SIZE: '2'
+      T3CODE_WEB_SOURCEMAP: '0'
+      NODE_OPTIONS: --max-old-space-size=4096
+      MALLOC_ARENA_MAX: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare isolated pinned source
+        run: |
+          mkdir -p .work
+          curl --fail --location --silent --show-error --output .work/t3code-54edf6af.tar.gz https://codeload.github.com/pingdotgg/t3code/tar.gz/54edf6af83e72fefa86c2977afdd762b9075101c
+          python -B -m scripts.zh_tw validate --fetch
+          python -B scripts/prepare.py
+      - name: Install pinned tools and dependencies
+        run: |
+          npm install --prefix .work/toolchain --cache .work/npm-cache --no-audit --no-fund --ignore-scripts --save-exact node-linux-x64@26.15.1 pnpm@12.26.0
+          echo "$PWD/.work/toolchain/node_modules/.bin" >> "$GITHUB_PATH"
+          echo "PLAYWRIGHT_BROWSERS_PATH=$PWD/.work/browsers" >> "$GITHUB_ENV"
+          echo "XDG_CACHE_HOME=$PWD/.work/cache" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$PWD/.work/data" >> "$GITHUB_ENV"
+      - name: Install upstream dependencies and Chromium
+        working-directory: .work/ci-build
+        run: |
+          pnpm --filter @t3tools/monorepo --filter '@t3tools/web...' --filter @t3tools/desktop --filter @t3tools/server install --frozen-lockfile --ignore-scripts --store-dir ../store --reporter=append-only
+          apps/web/node_modules/.bin/playwright install --with-deps chromium --only-shell
+      - name: Build and verify
+        run: |
+          cd .work/ci-build/apps/web
+          node_modules/.bin/vp build --config scoped.config.ts
+          node_modules/.bin/vp test run --config scoped.config.ts --project browser src/components/zh-TW.browser.test.tsx
+          cd ../../../..
+          python -B scripts/check_build.py
+          node tests/bundle.mjs
+      - name: Package and checksum
+        run: |
+          python -B -m scripts.package_release .work/ci-build/apps/web/dist .work/artifacts/t3code-zh-tw-upstream-v0.1.18.zip
+          cd .work/artifacts
+          sha256sum t3code-zh-tw-upstream-v0.1.18.zip > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frontend-v0.1.18-candidate
+          path: .work/artifacts/
+          if-no-files-found: error
+          retention-days: 30

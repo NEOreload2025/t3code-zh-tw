@@ -1,0 +1,39 @@
+name: Validate and test
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch pinned upstream fixtures
+        run: |
+          python -B - <<'PY'
+          from scripts import releases
+          for tag in releases.RELEASES:
+              for path in (releases.EN,) + releases.INTEGRATION:
+                  releases.read_source(tag, path, fetch=True)
+          PY
+      - name: Validate translation
+        run: python -B -m scripts.zh_tw validate
+      - name: Prepare pinned source for integration tests
+        env:
+          T3_TW_BUILD: ci-build
+        run: |
+          curl --fail --location --silent --show-error --output .work/t3code-54edf6af.tar.gz https://codeload.github.com/pingdotgg/t3code/tar.gz/54edf6af83e72fefa86c2977afdd762b9075101c
+          python -B scripts/prepare.py
+      - name: Run tests
+        env:
+          T3_TW_BUILD: ci-build
+        run: python -B -m unittest discover -s tests -v

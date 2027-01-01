@@ -1,13 +1,37 @@
 # t3code-zh-tw — T3 Code 台灣繁體中文介面
 
+[![Validate and test](https://github.com/NEOreload2025/t3code-zh-tw/actions/workflows/ci.yml/badge.svg)](https://github.com/NEOreload2025/t3code-zh-tw/actions/workflows/ci.yml)
+
 把 [T3 Code](https://github.com/pingdotgg/t3code) 的 Web 介面換成台灣繁體中文的非官方在地化套件，透過官方支援的 Custom Frontend 機制套用，不修改桌面程式本身。
 
-- **已驗證相容 T3 Code v0.1.18**（目前最新 stable），Web 正式語言檔涵蓋官方 **11,905 個訊息 ID**，含複數、序數、條件分支及 React 元件
+- **已驗證相容 T3 Code v0.1.18**，Web 正式語言檔涵蓋官方 **11,905 個訊息 ID**，含複數、序數、條件分支及 React 元件
 - 附翻譯檢查、跨版本比對、套用與還原工具，升級前先比對新舊版本訊息差異，不會默默套用未驗證的版本
 - 沿用官方語言選單與英文回退機制；產品名稱、程式碼和部分技術名詞保留英文
 - Electron 原生選單、Mobile 與後端產生的文字不在翻譯範圍內
 
 > **非官方專案**：本專案由社群維護，與 T3 Tools Inc. 無關，未獲其背書。T3 Code 名稱與商標屬其所有者。自訂前端可讀取對話並操作已連線的環境，請只信任版本匹配且已審查的前端。
+
+## English overview
+
+**t3code-zh-tw** is an unofficial Traditional Chinese (Taiwan) localization for the T3 Code desktop application's Web frontend. It uses T3 Code's supported Custom Frontend feature and does not patch the desktop binary. The validated target is **T3 Code v0.1.18**: the catalog covers 11,905 Web message IDs, including structured messages and placeholders. Native menus, mobile, and server-generated text are outside its scope. The project includes translation validation, upstream comparison, and restoration tools. New upstream releases require review and desktop compatibility testing before support is claimed.
+
+![T3 Code 一般設定頁面的繁體中文介面](docs/report/phase-3/zh-TW.png)
+
+## 下載成品
+
+如果 [Releases](https://github.com/NEOreload2025/t3code-zh-tw/releases) 中有標示相容 **T3 Code v0.1.18** 的 frontend ZIP，可在 Windows 直接使用，不需要 WSL、Python 或本機建置：
+
+1. 先在 T3 Code「關於」確認桌面版本為 **0.1.18**，保存草稿並記下原語言及原本使用的前端。
+2. 下載該 Release 的 frontend ZIP 與 SHA256SUMS。在 PowerShell 執行 `(Get-FileHash -Algorithm SHA256 -LiteralPath "下載的ZIP路徑").Hash`，將輸出與 SHA256SUMS 中同名 ZIP 的值逐字比對。校驗值可偵測檔案意外損壞，不能單獨證明來源可信。
+3. 把 ZIP 解壓到會保留的資料夾。在 T3 Code 按 Ctrl+K，選 **Custom frontend → Configure…**，選擇解壓後包含 index.html 的 **frontend** 資料夾，確認來源後選 **Trust and Use**。
+4. 選擇 **Settings → General → Display → Language → 繁體中文（台灣）**。要還原時，先選回原語言，再選 **Custom frontend → Restore bundled frontend**；若畫面空白，可按 Alt 使用 **View → Restore Bundled Frontend**。
+
+自訂前端可讀取對話並操作已連線環境；只使用可信來源與相符版本。ZIP 中的前端不由本專案 CLI 管理，CLI 的 restore 不會還原它。若 Release 尚無此附件，請依下方流程從原始碼建置。
+
+## 上游版本監看
+
+[Check upstream stable](https://github.com/NEOreload2025/t3code-zh-tw/actions/workflows/upstream.yml) 每日及手動檢查上游 stable。執行摘要與 artifact 列出訊息 ID 的新增、移除、同 ID 改文，以及語系整合和 Desktop Bridge 檔案異動；完整程式碼差異連結也在報告中。發現新版本代表**待審查**，並不會自動更新相容標示。維護者須完成翻譯、建置、瀏覽器與對應桌面版本測試，再更新標示與發行產物。
+
 
 ## 快速開始
 
