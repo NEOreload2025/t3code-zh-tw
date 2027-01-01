@@ -1,0 +1,31 @@
+name: 翻譯回報
+description: 回報翻譯錯誤、用詞建議或相容性問題
+title: "[翻譯] "
+labels: ["translation"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: T3 Code 版本
+      description: 桌面程式「關於」顯示的版本，例如 0.1.18
+      placeholder: "0.1.18"
+    validations:
+      required: true
+  - type: textarea
+    id: location
+    attributes:
+      label: 出現位置
+      description: 哪個畫面、選單或按鈕看到這句話？能附截圖最好。
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: 目前的譯文
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: 建議譯法或問題說明
+      description: 台灣慣用說法、錯字、語意不通，或是英文未翻譯，都寫在這裡。
