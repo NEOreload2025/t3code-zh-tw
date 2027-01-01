@@ -1,4 +1,37 @@
-# t3code-zh-tw
+# t3code-zh-tw — T3 Code 台灣繁體中文介面
+
+把 [T3 Code](https://github.com/pingdotgg/t3code) 的 Web 介面換成台灣繁體中文的非官方在地化套件，透過官方支援的 Custom Frontend 機制套用，不修改桌面程式本身。
+
+- **已驗證相容 T3 Code v0.1.18**（目前最新 stable），Web 正式語言檔涵蓋官方 **11,905 個訊息 ID**，含複數、序數、條件分支及 React 元件
+- 附翻譯檢查、跨版本比對、套用與還原工具，升級前先比對新舊版本訊息差異，不會默默套用未驗證的版本
+- 沿用官方語言選單與英文回退機制；產品名稱、程式碼和部分技術名詞保留英文
+- Electron 原生選單、Mobile 與後端產生的文字不在翻譯範圍內
+
+> **非官方專案**：本專案由社群維護，與 T3 Tools Inc. 無關，未獲其背書。T3 Code 名稱與商標屬其所有者。自訂前端可讀取對話並操作已連線的環境，請只信任版本匹配且已審查的前端。
+
+## 快速開始
+
+需要 WSL2 Linux x64 與 Python 3.12。第一次使用請先完成下方「新工作區準備」，之後在專案根目錄執行：
+
+```bash
+python3 -B -m scripts.zh_tw check v0.1.18 &&
+python3 -B -m scripts.zh_tw validate &&
+python3 -B -m scripts.zh_tw apply v0.1.18
+```
+
+建置完成後，依下方「Windows 桌面版啟用」把 Custom Frontend 指向產出的目錄，再到「設定 → 一般 → 顯示 → 語言」選「繁體中文（台灣）」。要切回官方介面，選 **View → Restore Bundled Frontend** 即可。
+
+## 回報問題
+
+翻譯錯誤、用詞建議或相容性問題，歡迎開 [Issue](../../issues/new/choose)。回報時請附上 T3 Code 版本、畫面截圖與建議譯法，會比只說「這句怪怪的」快很多。
+
+## 授權
+
+本儲存庫的翻譯、工具與文件採 [MIT License](LICENSE)。譯文所依據的上游 T3 Code 訊息，授權聲明見 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+
+---
+
+以下為完整操作手冊：套用、啟用、還原、升級檢查與驗證方式。
 
 **套件 [v0.1.0](CHANGELOG.md)**　已驗證相容 T3 Code **v0.1.18**。本儲存庫提供翻譯、建置工具和測試。首次複製專案請先完成[新工作區準備](#新工作區準備)，再建置 Web 前端。已使用這份前端的人可直接參考[啟用方式](#windows-桌面版啟用)。
 
